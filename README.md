@@ -21,6 +21,14 @@ To setup the project on your local machine:
 3. `git clone https://github.com/Guilyx/secret-santa.git`
 4. `pip3 install -r requirements.txt`
 
+## Credentials
+
+Copy `.env.example` to `.env` (it is git-ignored) and set `SANTA_GMAIL` and
+`SANTA_GMAIL_PASSWORD` (a [Gmail app password](https://support.google.com/accounts/answer/185833)).
+Environment variables with the same names take precedence over the file.
+The app prefills its form from them, so the password is never typed on the
+command line or committed.
+
 ## Run
 
 Simply run `python3 src/main.py` in the repo's root

@@ -124,7 +124,16 @@ class Santa(object):
 
 
 if __name__ == '__main__':
-    ss = Santa("toto@tati.tata", "prout")
+    import sys
+    from os import path
+    sys.path.append(path.dirname(path.dirname(path.abspath(__file__))))
+    from lib.config import load_credentials, EMAIL_KEY, PASSWORD_KEY
+
+    usr, pw = load_credentials()
+    if not usr or not pw:
+        sys.exit("Set %s and %s in the environment or in .env (see .env.example)."
+                 % (EMAIL_KEY, PASSWORD_KEY))
+    ss = Santa(usr, pw)
     ss.set_number()
     ss.set_names()
     ss.set_emails()

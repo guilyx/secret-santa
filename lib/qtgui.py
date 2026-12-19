@@ -3,6 +3,7 @@ import random
 import time
 from PySide2 import QtCore, QtWidgets, QtGui
 from lib.santa_gen import Santa
+from lib.config import load_credentials
 
 
 class MyWidget(QtWidgets.QWidget):
@@ -76,6 +77,13 @@ class MyWidget(QtWidgets.QWidget):
 
         self.entryInit = [self.entries['Gmail IDs'].text(),
                           self.entries['Password'].text()]
+
+        # Prefill from SANTA_GMAIL / SANTA_GMAIL_PASSWORD (env or .env), if set.
+        gmail, password = load_credentials()
+        if gmail:
+            self.entries['Gmail IDs'].setText(gmail)
+        if password:
+            self.entries['Password'].setText(password)
 
         self.nparticipantsLayout = QtWidgets.QHBoxLayout()
         self.layouts.append(self.nparticipantsLayout)

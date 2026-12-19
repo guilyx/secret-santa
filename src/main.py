@@ -3,11 +3,10 @@ main script to generate secret santa pool, send emails to participant, flush the
 
 can't cheat ! hehe
 
-args :
--email: Gmail email
--pw: gmail pw
+Credentials: set SANTA_GMAIL and SANTA_GMAIL_PASSWORD in the environment
+or in a .env file at the repo root (see .env.example) to prefill the form.
 
-example : python main.py email=toto@popo.com pw=password
+example : python src/main.py
 '''
 
 import sys

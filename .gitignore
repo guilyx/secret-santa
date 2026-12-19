@@ -1,3 +1,4 @@
 *.sh
 *.pyc
 /.pytest_cache
+.env
