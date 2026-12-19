@@ -9,33 +9,80 @@ describe('parseState', () => {
   });
 
   it('drops bad people, dangling exclusions and stale results', () => {
-    const s = parseState(JSON.stringify({
-      people: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'a', name: 'dup' }, { id: 'c', name: '  ' }],
-      exclusions: [{ from: 'a', to: 'b' }, { from: 'a', to: 'zz' }, { from: 'a', to: 'a' }, { from: 'a', to: 'b' }],
-      result: { assignment: { a: 'b' }, method: 'uniform' },
-    }));
+    const s = parseState(
+      JSON.stringify({
+        people: [
+          { id: 'a', name: 'A' },
+          { id: 'b', name: 'B' },
+          { id: 'a', name: 'dup' },
+          { id: 'c', name: '  ' },
+        ],
+        exclusions: [
+          { from: 'a', to: 'b' },
+          { from: 'a', to: 'zz' },
+          { from: 'a', to: 'a' },
+          { from: 'a', to: 'b' },
+        ],
+        result: { assignment: { a: 'b' }, method: 'uniform' },
+      }),
+    );
     expect(s.people.map((p) => p.id)).toEqual(['a', 'b']);
     expect(s.exclusions).toEqual([{ from: 'a', to: 'b' }]);
     expect(s.result).toBeNull();
   });
 
   it('keeps a complete result', () => {
-    const s = parseState(JSON.stringify({
-      people: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }],
-      result: { assignment: { a: 'b', b: 'a' }, method: 'search', seed: 's', fingerprint: 'f', at: 5 },
-    }));
-    expect(s.result).toEqual({ assignment: { a: 'b', b: 'a' }, method: 'search', seed: 's', fingerprint: 'f', at: 5 });
+    const s = parseState(
+      JSON.stringify({
+        people: [
+          { id: 'a', name: 'A' },
+          { id: 'b', name: 'B' },
+        ],
+        result: {
+          assignment: { a: 'b', b: 'a' },
+          method: 'search',
+          seed: 's',
+          fingerprint: 'f',
+          at: 5,
+        },
+      }),
+    );
+    expect(s.result).toEqual({
+      assignment: { a: 'b', b: 'a' },
+      method: 'search',
+      seed: 's',
+      fingerprint: 'f',
+      at: 5,
+    });
   });
 });
 
 describe('fingerprint', () => {
   it('changes with people and rules, not with exclusion order', () => {
-    const p = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
-    const f1 = fingerprint({ people: p, exclusions: [{ from: 'a', to: 'b' }, { from: 'b', to: 'c' }] });
-    const f2 = fingerprint({ people: p, exclusions: [{ from: 'b', to: 'c' }, { from: 'a', to: 'b' }] });
+    const p = [
+      { id: 'a', name: 'A' },
+      { id: 'b', name: 'B' },
+      { id: 'c', name: 'C' },
+    ];
+    const f1 = fingerprint({
+      people: p,
+      exclusions: [
+        { from: 'a', to: 'b' },
+        { from: 'b', to: 'c' },
+      ],
+    });
+    const f2 = fingerprint({
+      people: p,
+      exclusions: [
+        { from: 'b', to: 'c' },
+        { from: 'a', to: 'b' },
+      ],
+    });
     expect(f1).toBe(f2);
     expect(fingerprint({ people: p, exclusions: [] })).not.toBe(f1);
-    expect(fingerprint({ people: p.slice(1), exclusions: [] })).not.toBe(fingerprint({ people: p, exclusions: [] }));
+    expect(fingerprint({ people: p.slice(1), exclusions: [] })).not.toBe(
+      fingerprint({ people: p, exclusions: [] }),
+    );
   });
 });
 

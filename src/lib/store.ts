@@ -27,7 +27,13 @@ export interface State {
 export const KEY = 'secret-santa:v2';
 
 export function emptyState(): State {
-  return { event: { name: '', budget: '', date: '', note: '' }, people: [], exclusions: [], seed: '', result: null };
+  return {
+    event: { name: '', budget: '', date: '', note: '' },
+    people: [],
+    exclusions: [],
+    seed: '',
+    result: null,
+  };
 }
 
 /** What a draw depends on. Event details can change without invalidating it. */
@@ -53,7 +59,12 @@ export function parseState(raw: string | null): State {
   if (!d || typeof d !== 'object') return s;
   const o = d as Record<string, unknown>;
   const ev = (o.event ?? {}) as Record<string, unknown>;
-  s.event = { name: str(ev.name, 120), budget: str(ev.budget, 40), date: str(ev.date, 10), note: str(ev.note, 600) };
+  s.event = {
+    name: str(ev.name, 120),
+    budget: str(ev.budget, 40),
+    date: str(ev.date, 10),
+    note: str(ev.note, 600),
+  };
   s.seed = str(o.seed, 80);
   if (Array.isArray(o.people)) {
     const seen = new Set<string>();
@@ -62,14 +73,26 @@ export function parseState(raw: string | null): State {
       const name = str(p?.name, 60).trim();
       if (!id || !name || seen.has(id)) continue;
       seen.add(id);
-      s.people.push({ id, name, email: str(p.email, 200), wishlist: str(p.wishlist, 600), household: str(p.household, 60) });
+      s.people.push({
+        id,
+        name,
+        email: str(p.email, 200),
+        wishlist: str(p.wishlist, 600),
+        household: str(p.household, 60),
+      });
     }
   }
   const ids = new Set(s.people.map((p) => p.id));
   if (Array.isArray(o.exclusions)) {
     for (const e of o.exclusions as Record<string, unknown>[]) {
-      const from = str(e?.from, 40), to = str(e?.to, 40);
-      if (ids.has(from) && ids.has(to) && from !== to && !s.exclusions.some((x) => x.from === from && x.to === to)) {
+      const from = str(e?.from, 40),
+        to = str(e?.to, 40);
+      if (
+        ids.has(from) &&
+        ids.has(to) &&
+        from !== to &&
+        !s.exclusions.some((x) => x.from === from && x.to === to)
+      ) {
         s.exclusions.push({ from, to });
       }
     }
@@ -77,7 +100,8 @@ export function parseState(raw: string | null): State {
   const r = o.result as Record<string, unknown> | null | undefined;
   if (r && typeof r === 'object' && r.assignment && typeof r.assignment === 'object') {
     const a = r.assignment as Record<string, unknown>;
-    const valid = Object.keys(a).length === s.people.length && s.people.every((p) => ids.has(str(a[p.id], 40)));
+    const valid =
+      Object.keys(a).length === s.people.length && s.people.every((p) => ids.has(str(a[p.id], 40)));
     if (valid) {
       s.result = {
         assignment: Object.fromEntries(s.people.map((p) => [p.id, str(a[p.id], 40)])),
