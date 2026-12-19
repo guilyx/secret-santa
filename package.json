@@ -1,0 +1,28 @@
+{
+  "name": "secret-santa",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Draw a Secret Santa in the browser: exclusions, a fair draw, and a private link per person. No server, no passwords.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:single": "tsc --noEmit && vite build --mode single",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "5.8",
+    "vite": "^6.4.6",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "qrcode-generator": "^1.4.4"
+  }
+}

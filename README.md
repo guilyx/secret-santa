@@ -1,84 +1,65 @@
-[![Say Thanks][saythanks-shield]][saythanks-url]
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![MIT License][license-shield]][license-url]
-[![LinkedIn][linkedin-shield]][linkedin-url]
-![github-ci](https://github.com/master-coro/artin-pathfinding/workflows/github-ci/badge.svg)
+# secret santa
 
-<br />
-<p align="center">
-    <img src="https://raw.githubusercontent.com/Guilyx/guilyx.github.io/master/images/projects/secret_santa.gif" alt="Logo" width="550" height="400">                           
-</a>
+Draw a Secret Santa in your browser. Add everyone, say who shouldn't draw whom,
+then send each person a private link that shows them their match and nothing
+else. No accounts, no server, no Gmail password.
 
-## Setup
+## What it does
 
-To setup the project on your local machine:
+- **People**: name, plus optional email, household and wishlist. Paste a whole
+  list at once (`Name <email>`, `Name, email` or just `Name`, one per line).
+- **Rules**: nobody draws themselves; people in the same household never draw
+  each other; one-way rules for anything else ("Louis can't draw Camille", for
+  last year's match).
+- **A draw that's checked before it runs**: if the rules make a draw impossible,
+  it says exactly why ("Ana, Ben and Cy can only give to Dee and Eli") and which
+  people to look at, instead of failing or looping.
+- **A fair draw**: every valid assignment is equally likely. It shuffles
+  everyone and keeps the first shuffle that breaks no rule. When the rules are
+  so tight that this would take too long, it falls back to a randomised search
+  and says so on the result.
+- **Seeds**: type a seed and the same people + rules give the same draw, so a
+  draw can be re-created later. Without one it uses the browser's crypto RNG.
+- **Private reveal**: each person gets a link, a QR code, or a ready-made email
+  draft. Their page shows who they're buying for, that person's wishlist, the
+  budget, the date with a countdown, and your note. The organiser list keeps
+  matches hidden unless you press *Peek*.
+- Light and dark themes, works on a phone, keyboard accessible. The organiser's
+  list is saved in their browser only.
 
-1. Click on `Fork`.
-2. Go to your fork and `clone` the project to your local machine.
-3. `git clone https://github.com/Guilyx/secret-santa.git`
-4. `pip3 install -r requirements.txt`
+### How private are the links?
 
-## Run
+The match is stored in the part of the link after `#`, which browsers never
+send to a server. It's scrambled so a name doesn't show up in a chat preview,
+but it is **not encrypted**: someone who sets out to decode a link can read it.
+That's the right trade for a family draw. Don't use it for anything secret.
 
-Simply run `python3 src/main.py` in the repo's root
+## Develop
 
-## Contribute
-
-To contribute to the project:
-
-1. Choose any open issue from [here](https://github.com/Guilyx/secret-santa/issues). 
-2. Comment on the issue: `Can I work on this?` and get assigned.
-3. Make changes to your fork and send a PR.
-
-To create a PR:
-
-Follow the given link to make a successful and valid PR: https://help.github.com/articles/creating-a-pull-request/
-
-To send a PR, follow these rules carefully, **otherwise your PR will be closed**:
-
-1. Make PR title in this formats: 
-```
-Fixes #IssueNo : Name of Issue
-``` 
-```
-Feature #IssueNo : Name of Issue
-```
-```
-Enhancement #IssueNo : Name of Issue
+```bash
+npm install
+npm run dev          # http://localhost:5173
+npm test             # vitest: draw, feasibility, links, storage
+npm run typecheck
+npm run build        # static site in dist/
+npm run build:single # one self-contained HTML file in dist-single/
 ```
 
-According to what type of issue you believe it is.
+The draw logic is in [`src/lib/draw.ts`](src/lib/draw.ts) (Hall's theorem via
+bipartite matching for the feasibility check), links in
+[`src/lib/link.ts`](src/lib/link.ts).
 
-For any doubts related to the issues, i.e., to understand the issue better etc, comment down your queries on the respective issue.
+## Deploy
+
+`.github/workflows/pages.yml` publishes `dist/` to GitHub Pages on every push to
+`master`. Turn it on once under *Settings → Pages → Source: GitHub Actions*. The
+build uses relative paths, so any static host works too.
+
+## History
+
+v1 (2019–2020) was a Python script and then a PySide2 desktop app that sent the
+draws through Gmail with your password. v2 is a rewrite for the browser.
 
 ## License
 
-Distributed under the MIT License. See `LICENSE` for more information.
-
-## Contact
-
-Erwin Lejeune - [@spida_rwin](https://twitter.com/spida_rwin) - erwin.lejeune15@gmail.com
-
-## Contributors
-
-Everyone part of the original team or that assisted throughout the development.
-
-- [Erwin Lejeune](https://github.com/Guilyx)
-
-[saythanks-shield]:https://img.shields.io/badge/Say%20Thanks-!-1EAEDB.svg?style=flat-square
-[saythanks-url]:https://saythanks.io/to/erwin.lejeune15%40gmail.com
-[contributors-shield]: https://img.shields.io/github/contributors/guilyx/secret-santa.svg?style=flat-square
-[contributors-url]: https://github.com/guilyx/secret-santa/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/guilyx/secret-santa.svg?style=flat-square
-[forks-url]: https://github.com/guilyx/secret-santa/network/members
-[stars-shield]: https://img.shields.io/github/stars/guilyx/secret-santa.svg?style=flat-square
-[stars-url]: https://github.com/guilyx/secret-santa/stargazers
-[issues-shield]: https://img.shields.io/github/issues/guilyx/secret-santa.svg?style=flat-square
-[issues-url]: https://github.com/guilyx/secret-santa/issues
-[license-shield]: https://img.shields.io/github/license/guilyx/secret-santa.svg?style=flat-square
-[license-url]: https://github.com/guilyx/secret-santa/blob/master/LICENSE.md
-[linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=flat-square&logo=linkedin&colorB=555
-[linkedin-url]: https://linkedin.com/in/erwinlejeune-lkn
+MIT. See [LICENSE](LICENSE).
