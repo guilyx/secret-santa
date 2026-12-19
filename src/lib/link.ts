@@ -26,7 +26,7 @@ const KEY = 'ho-ho-ho/guilyx-secret-santa';
 
 function xor(bytes: Uint8Array): Uint8Array {
   const k = new TextEncoder().encode(KEY);
-  return bytes.map((b, i) => b ^ k[i % k.length] ^ (i * 31) & 0xff);
+  return bytes.map((b, i) => b ^ k[i % k.length] ^ ((i * 31) & 0xff));
 }
 
 function toB64Url(bytes: Uint8Array): string {
@@ -42,7 +42,9 @@ function fromB64Url(s: string): Uint8Array {
 }
 
 export function encodeReveal(r: Reveal): string {
-  const clean = Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined && v !== ''));
+  const clean = Object.fromEntries(
+    Object.entries(r).filter(([, v]) => v !== undefined && v !== ''),
+  );
   return toB64Url(xor(new TextEncoder().encode(JSON.stringify(clean))));
 }
 

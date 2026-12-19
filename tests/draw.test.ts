@@ -29,8 +29,17 @@ describe('draw', () => {
   });
 
   it('respects households and one-way exclusions', () => {
-    const ps = people(['Ana', 'Ben', 'Cy', 'Dee', 'Eli', 'Fay'], { Ana: 'h1', Ben: 'h1', Cy: 'h2', Dee: 'h2' });
-    const ex: Exclusion[] = [{ from: 'Eli', to: 'Fay' }, { from: 'Fay', to: 'Ana' }, { from: 'Ana', to: 'Cy' }];
+    const ps = people(['Ana', 'Ben', 'Cy', 'Dee', 'Eli', 'Fay'], {
+      Ana: 'h1',
+      Ben: 'h1',
+      Cy: 'h2',
+      Dee: 'h2',
+    });
+    const ex: Exclusion[] = [
+      { from: 'Eli', to: 'Fay' },
+      { from: 'Fay', to: 'Ana' },
+      { from: 'Ana', to: 'Cy' },
+    ];
     for (let s = 0; s < 300; s++) {
       const res = draw(ps, ex, seededRng(`x${s}`));
       expect(res.ok).toBe(true);
@@ -73,7 +82,7 @@ describe('draw', () => {
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
     expect(counts.size).toBe(9);
-    for (const c of counts.values()) expect(Math.abs(c - N / 9)).toBeLessThan(N / 9 * 0.1);
+    for (const c of counts.values()) expect(Math.abs(c - N / 9)).toBeLessThan((N / 9) * 0.1);
   });
 
   it('falls back to search for tight rule sets and stays valid', () => {
@@ -81,9 +90,11 @@ describe('draw', () => {
     const ps = people(names);
     // Force a single cycle P0 -> P1 -> ... -> P11 -> P0: exclude everything else.
     const ex: Exclusion[] = [];
-    names.forEach((a, i) => names.forEach((b, j) => {
-      if (i !== j && j !== (i + 1) % 12) ex.push({ from: a, to: b });
-    }));
+    names.forEach((a, i) =>
+      names.forEach((b, j) => {
+        if (i !== j && j !== (i + 1) % 12) ex.push({ from: a, to: b });
+      }),
+    );
     const res = draw(ps, ex, seededRng('tight'), 10);
     expect(res.ok).toBe(true);
     if (res.ok) {
@@ -101,7 +112,10 @@ describe('feasibility', () => {
 
   it('flags someone who can give to nobody', () => {
     const ps = people(['A', 'B', 'C']);
-    const r = feasibility(ps, [{ from: 'A', to: 'B' }, { from: 'A', to: 'C' }]);
+    const r = feasibility(ps, [
+      { from: 'A', to: 'B' },
+      { from: 'A', to: 'C' },
+    ]);
     expect(r.ok).toBe(false);
     if (!r.ok) {
       expect(r.blocked).toEqual(['A']);
@@ -111,7 +125,10 @@ describe('feasibility', () => {
 
   it('flags someone nobody may give to', () => {
     const ps = people(['A', 'B', 'C']);
-    const r = feasibility(ps, [{ from: 'B', to: 'A' }, { from: 'C', to: 'A' }]);
+    const r = feasibility(ps, [
+      { from: 'B', to: 'A' },
+      { from: 'C', to: 'A' },
+    ]);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.reason).toMatch(/Nobody is allowed to give to A/);
   });
@@ -131,12 +148,17 @@ describe('feasibility', () => {
   it('agrees with brute force on random small instances', () => {
     const rng = seededRng('brute');
     const perms = (n: number): number[][] =>
-      n === 0 ? [[]] : perms(n - 1).flatMap((p) => Array.from({ length: n }, (_, k) => [...p.slice(0, k), n - 1, ...p.slice(k)]));
+      n === 0
+        ? [[]]
+        : perms(n - 1).flatMap((p) =>
+            Array.from({ length: n }, (_, k) => [...p.slice(0, k), n - 1, ...p.slice(k)]),
+          );
     for (let t = 0; t < 200; t++) {
       const n = 2 + Math.floor(rng() * 5);
       const ps = people(Array.from({ length: n }, (_, i) => `p${i}`));
       const ex: Exclusion[] = [];
-      for (const a of ps) for (const b of ps) if (a !== b && rng() < 0.35) ex.push({ from: a.id, to: b.id });
+      for (const a of ps)
+        for (const b of ps) if (a !== b && rng() < 0.35) ex.push({ from: a.id, to: b.id });
       const allowed = allowedMatrix(ps, ex);
       const brute = perms(n).some((p) => p.every((j, i) => allowed[i][j]));
       expect(feasibility(ps, ex).ok).toBe(brute);
