@@ -16,6 +16,12 @@ Gmail password.
 
 **Live:** <https://guilyx.github.io/secret-santa/>
 
+## Learn from this project
+
+A Secret Santa is a constrained derangement: bipartite matching, Hall's theorem, rejection sampling
+and fair randomness. [docs/LEARNING.md](docs/LEARNING.md) has flashcards, the matching
+LeetCode-style problems and exercises.
+
 ## Features
 
 - **People**: name, plus optional email, household and wishlist. Paste a whole list at once
